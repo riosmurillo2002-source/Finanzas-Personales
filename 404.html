@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mis finanzas</title>
+<script>
+(function(){
+  var p=location.pathname, i=p.search(/%23r-|#r-/i);
+  var base=p.split('/').slice(0,2).join('/')+'/';
+  if(i>-1){location.replace(base+'#r-'+p.slice(i).replace(/^(%23|#)r-/i,''));}
+  else{location.replace(base+'#inicio');}
+})();
+</script></head><body style="font-family:system-ui;padding:24px">Abriendo Mis finanzas…</body></html>
