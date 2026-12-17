@@ -48,6 +48,9 @@ button{cursor:pointer}
 .meter i b{display:block;height:100%;background:var(--hink);border-radius:4px}
 .meter i b.over{background:var(--acc)}
 .sync{font-size:13px;color:#93b8c4;margin-top:10px}
+.syncrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:12px}
+.sbtn{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:22px;background:var(--acc);color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+#lastsync{font-size:13px;color:#93b8c4}
 </style>
 <header class="hero">
   <div class="wrap">
@@ -66,6 +69,7 @@ button{cursor:pointer}
     </div>
     <div class="meter" id="meter" hidden></div>
     <div class="sync" id="sync">Cargando tus datos…</div>
+    <div class="syncrow"><label class="sbtn" for="syncfile">↻ Sincronizar registros del Atajo</label><input type="file" id="syncfile" accept=".txt,text/plain" hidden><span id="lastsync"></span></div>
   </div>
 </header>
 
@@ -197,19 +201,19 @@ textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:
   </div>
   <div class="card" id="atajo">
     <h2>Atajo con ventanitas</h2>
-    <p class="hint">Haz este Atajo una sola vez. Al tocarlo te pregunta concepto, monto, fecha, categoría y forma de pago en ventanitas, y luego abre la app, que guarda el gasto sola. Los nombres de las acciones pueden variar un poco según tu versión de iOS: búscalas con la lupa.</p>
+    <p class="hint">El Atajo te hace las preguntas y guarda cada registro en un archivo de iCloud Drive, sin abrir la app y sin necesitar internet. Cuando abras la app, toca <b>Sincronizar registros del Atajo</b> (arriba, en Inicio) y elige ese archivo: se cargan solo los registros nuevos.</p>
     <ol class="steps sc">
-      <li>Abre <b>Atajos</b>, toca <b>+</b> y nómbralo «Registrar gasto».</li>
-      <li><b>Solicitar entrada</b> · tipo Texto · pregunta «¿En qué gastaste?». Debajo, <b>Definir variable</b> «Concepto».</li>
-      <li><b>Solicitar entrada</b> · tipo Número · «¿Cuánto costó?». <b>Definir variable</b> «Monto».</li>
-      <li><b>Solicitar entrada</b> · tipo Fecha · «¿Cuándo fue?» (valor predeterminado: Fecha actual). Luego <b>Formatear fecha</b> con formato Personalizado <code>yyyy-MM-dd</code> y sin hora. <b>Definir variable</b> «Fecha».</li>
-      <li><b>Texto</b> y pega las categorías <button class="link" data-copy="cats">Copiar categorías</button>. Luego <b>Dividir texto</b> por «Nuevas líneas», <b>Elegir de la lista</b> con el mensaje «¿Qué categoría fue?» y <b>Definir variable</b> «Categoría».</li>
-      <li><b>Texto</b> y pega las formas de pago <button class="link" data-copy="pagos">Copiar formas de pago</button>. Luego <b>Dividir texto</b>, <b>Elegir de la lista</b> con «¿Cómo pagaste?» y <b>Definir variable</b> «Pago».</li>
-      <li><b>Texto</b> con siete líneas, en este orden: la letra <code>g</code>, y las variables Monto, Fecha, Categoría, Pago, Concepto y <i>Fecha actual</i>.</li>
-      <li><b>Codificar en base64</b> ese texto (Saltos de línea: Ninguno).</li>
-      <li>Tres acciones <b>Reemplazar texto</b>: <code>+</code> por <code>-p</code>, luego <code>/</code> por <code>-s</code>, luego <code>=</code> por nada.</li>
-      <li><b>Abrir URL</b>: pega el enlace base <button class="link" data-copy="url">Copiar enlace base</button> y justo al final inserta la variable «Texto actualizado».</li>
-      <li>Abre el Centro de control, mantén presionado, toca «Agregar un control» › Atajos › «Registrar gasto».</li>
+      <li><b>Lista</b> con <code>Gasto</code> e <code>Ingreso</code> › <b>Elegir de la lista</b> «¿Gasto o ingreso?» › <b>Establecer variable</b> «Tipo».</li>
+      <li><b>Solicitar entrada</b> (Texto) «¿En qué fue?» › <b>Establecer variable</b> «Concepto».</li>
+      <li><b>Solicitar entrada</b> (Número) «¿Cuánto fue?» › <b>Establecer variable</b> «Monto».</li>
+      <li><b>Solicitar entrada</b> (Fecha) «¿Cuándo fue?» › <b>Establecer variable</b> «Fecha».</li>
+      <li><b>Si</b> Tipo es Gasto: <b>Texto</b> con las categorías de gastos <button class="link" data-copy="cats">Copiar</button>. <b>De lo contrario</b>: <b>Texto</b> con las de ingresos <button class="link" data-copy="catsi">Copiar</button>. Luego <b>Dividir texto</b> › <b>Elegir de la lista</b> «¿Qué categoría fue?» › <b>Establecer variable</b> «Categoría».</li>
+      <li><b>Texto</b> con las formas de pago <button class="link" data-copy="pagos">Copiar</button> › <b>Dividir texto</b> › <b>Elegir de la lista</b> «¿Cómo se pagó?» › <b>Establecer variable</b> «Pago».</li>
+      <li><b>Texto</b> con una burbuja por renglón: Tipo, Monto, Fecha (formato <code>yyyy-MM-dd</code>), Categoría, Pago, Concepto, Fecha actual.</li>
+      <li><b>Codificar con base64</b> (Saltos de línea: Ninguno).</li>
+      <li><b>Agregar al archivo</b>: el texto codificado, en iCloud Drive › Atajos, archivo <code>finanzas.txt</code>, con «Nueva línea» activado.</li>
+      <li><b>Mostrar notificación</b>: «Tipo guardado: Monto».</li>
+      <li>Centro de control › Agregar un control › Atajo › «Registrar gasto».</li>
     </ol>
     <p class="hint" id="copied" style="margin-top:8px;word-break:break-all"></p>
   </div>
@@ -362,13 +366,15 @@ let draft=null;
 
 /* ---------- storage ---------- */
 const LK='finanzas-v1';
-function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');txs=new Map((o.txs||[]).map(t=>[t.id,t]));budgets=o.budgets||{}}catch(e){}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({txs:[...txs.values()],budgets}))}catch(e){toast('No se pudo guardar en este navegador')}}
+let deleted=new Set();
+function loadLocal(){try{const o=JSON.parse(localStorage.getItem(LK)||'{}');txs=new Map((o.txs||[]).map(t=>[t.id,t]));budgets=o.budgets||{};deleted=new Set(o.del||[])}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({txs:[...txs.values()],budgets,del:[...deleted]}))}catch(e){toast('No se pudo guardar en este navegador')}}
 async function putTx(t){
   if(mode==='db'){txs.set(t.id,t);render();try{await txCol.doc(t.id).set(t)}catch(e){toast(e?.code==='quota_exceeded'?'Se llenó el espacio de guardado':'No se pudo guardar. Revisa tu conexión.')}}
   else{txs.set(t.id,t);saveLocal();render()}
 }
 async function delTx(id){
+  if(String(id).startsWith('sc'))deleted.add(id);
   txs.delete(id);render();
   if(mode==='db'){try{await txCol.doc(id).delete()}catch(e){toast('No se pudo eliminar')}}else saveLocal();
 }
@@ -552,38 +558,63 @@ $('copycsv').onclick=async()=>{
   try{await navigator.clipboard.writeText(csv);toast('CSV copiado ('+(rows.length-1)+' movimientos)')}catch(e){$('imp').hidden=false;$('imptext').value=csv;toast('Copia el texto del cuadro')}
 };
 $('atajo').addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const k=b.dataset.copy;
-  const v=k==='cats'?CATS.g.map(c=>c[1]).join('\n'):k==='pagos'?ACCTS.join('\n'):location.origin+location.pathname+'#r-';
+  const v=k==='cats'?CATS.g.map(c=>c[1]).join('\n'):k==='catsi'?CATS.i.map(c=>c[1]).join('\n'):k==='pagos'?ACCTS.join('\n'):location.origin+location.pathname+'#r-';
   $('copied').textContent=v.replace(/\n/g,' · ');try{await navigator.clipboard.writeText(v);toast('Copiado')}catch(err){toast('Copia el texto de abajo')}});
 
 /* ---------- entries sent by the iPhone Shortcut (#r-<base64>) ---------- */
 let pending=[];
 const fold=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
 function fnv(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
-function takeHash(){
-  let src=null;
-  if(location.hash.startsWith('#r-'))src=location.hash.slice(3);
-  else{const m=/[?&]r=([^&#]*)/.exec(location.search);if(m)src=m[1]}
-  if(src===null)return false;
-  try{src=decodeURIComponent(src)}catch(e){}
-  let txt='';
-  try{let b=src.replace(/-p/g,'+').replace(/-s/g,'/').replace(/_/g,'/').replace(/-/g,'+').replace(/[^A-Za-z0-9+/]/g,'');while(b.length%4)b+='=';const bin=atob(b);txt=new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}catch(e){}
-  try{history.replaceState(null,'',location.pathname+'#inicio')}catch(e){location.hash='inicio'}
-  show('inicio');
-  const diag=(msg)=>{const d=$('diag');d.hidden=false;$('diagmsg').textContent=msg;$('diagraw').textContent=(txt||'(vacío)')+'\n\n— recibido —\n'+src.slice(0,300);};
-  const L=txt.split(/\r?\n/).map(x=>x.trim());
-  const[tp,am,dt,cat,acct,note]=L;
+function decodeEntry(src){
+  src=String(src||'').trim();try{src=decodeURIComponent(src)}catch(e){}
+  if(src.includes('|'))return src.split('|').join('\n');
+  try{let b=src.replace(/-p/g,'+').replace(/-s/g,'/').replace(/_/g,'/').replace(/-/g,'+').replace(/[^A-Za-z0-9+/]/g,'');while(b.length%4)b+='=';const bin=atob(b);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}catch(e){return ''}
+}
+function parseEntry(txt){
+  const[tp,am,dt,cat,acct,note]=txt.split(/\r?\n/).map(x=>x.trim());
   const amt=Math.round(parseFloat(String(am||'').replace(/[$\s]/g,'').replace(/,(?=\d{3}(\D|$))/g,'').replace(',','.'))*100)/100;
-  if(!(amt>0)){toast('No pude leer el gasto que mandó el Atajo');diag(txt?'Llegaron los datos pero no encontré el monto en la 2ª línea.':'Llegó el enlace pero no pude descifrar los datos.');return true}
-  $('diag').hidden=true;
+  if(!(amt>0))return null;
   const type=/^i/i.test(tp||'')?'i':'g';
   let date=today();const m1=/(\d{4})-(\d{1,2})-(\d{1,2})/.exec(dt||''),m2=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(dt||'');
   if(m1)date=m1[1]+'-'+p2(m1[2])+'-'+p2(m1[3]);else if(m2)date=m2[3]+'-'+p2(m2[2])+'-'+p2(m2[1]);
   let k=Object.keys(CAT).find(id=>CAT[id].t===type&&(fold(CAT[id].n)===fold(cat)||id===fold(cat)));if(!k)k=type==='i'?'otrosi':'otros';
   const ac=ACCTS.find(a=>fold(a)===fold(acct))||String(acct||'').slice(0,40);
-  pending.push({id:'sc'+fnv(txt),type,amt,cat:k,note:String(note||'').slice(0,120),date,acct:ac,ts:Date.now()});
+  return{id:'sc'+fnv(txt),type,amt,cat:k,note:String(note||'').slice(0,120),date,acct:ac,ts:Date.now()};
+}
+function showDiag(msg,txt,src){const d=$('diag');d.hidden=false;$('diagmsg').textContent=msg;$('diagraw').textContent=(txt||'(vacío)')+'\n\n— recibido —\n'+String(src).slice(0,300)}
+function takeHash(){
+  let src=null;
+  if(location.hash.startsWith('#r-'))src=location.hash.slice(3);
+  else{const m=/[?&]r=([^&#]*)/.exec(location.search);if(m)src=m[1]}
+  if(src===null)return false;
+  try{history.replaceState(null,'',location.pathname+'#inicio')}catch(e){location.hash='inicio'}
+  show('inicio');
+  const txt=decodeEntry(src),t=parseEntry(txt);
+  if(!t){toast('No pude leer el gasto que mandó el Atajo');showDiag(txt?'Llegaron los datos pero no encontré el monto en la 2ª línea.':'Llegó el enlace pero no pude descifrar los datos.',txt,src);return true}
+  $('diag').hidden=true;
+  if(!deleted.has(t.id))pending.push(t);
   flush();return true;
 }
-function flush(){if(!mode)return;while(pending.length){const t=pending.shift();month=mk(t.date);putTx(t);toast((t.type==='g'?'Gasto':'Ingreso')+' de '+money.format(t.amt)+' guardado ✓')}}
+/* ---------- sync from the iCloud file the Shortcut appends to ---------- */
+async function syncFile(file){
+  let text='';try{text=await file.text()}catch(e){toast('No pude abrir el archivo');return}
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+  let add=0,skip=0,bad=0,last=null,badTxt='',badSrc='';
+  for(const l of lines){
+    const txt=decodeEntry(l),t=parseEntry(txt);
+    if(!t){bad++;badTxt=txt;badSrc=l;continue}
+    if(txs.has(t.id)||deleted.has(t.id)){skip++;continue}
+    txs.set(t.id,t);add++;last=t;
+  }
+  if(add){saveLocal();if(last)month=mk(last.date);render()}
+  try{localStorage.setItem(LK+'-sync',String(Date.now()))}catch(e){}
+  syncNote();
+  if(bad&&!add)showDiag('Encontré '+bad+' renglón(es) que no pude leer en el archivo.',badTxt,badSrc);else $('diag').hidden=true;
+  toast(add?('Sincronizado: '+add+' registro'+(add>1?'s':'')+' nuevo'+(add>1?'s':'')):(lines.length?'Todo al día, no hay registros nuevos':'El archivo está vacío'));
+}
+function syncNote(){let t=0;try{t=+localStorage.getItem(LK+'-sync')||0}catch(e){}
+  $('lastsync').textContent=t?'Última sincronización: '+new Date(t).toLocaleString('es-MX',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'Aún no sincronizas el archivo del Atajo'}
+function flush(){if(!mode)return;while(pending.length){const t=pending.shift();if(deleted.has(t.id))continue;month=mk(t.date);putTx(t);toast((t.type==='g'?'Gasto':'Ingreso')+' de '+money.format(t.amt)+' guardado ✓')}}
 $('showimp').onclick=()=>{$('imp').hidden=!$('imp').hidden};
 $('doimp').onclick=async()=>{
   const lines=$('imptext').value.split(/\r?\n/).filter(l=>l.trim());const byName={};for(const k in CAT)byName[CAT[k].n.toLowerCase()]=k;
@@ -611,10 +642,11 @@ function boot(d){
   if(d.wz&&typeof d.wz.step==='number')openWiz(d.wz);else if(location.hash==='#nuevo')openWiz();
   start();
 }
-boot({});
+boot({});syncNote();
+$('syncfile').addEventListener('change',async e=>{const f=e.target.files[0];if(f)await syncFile(f);e.target.value=''});
 $('diagx').onclick=()=>{$('diag').hidden=true};
 $('dlbak').onclick=()=>{
-  const data=JSON.stringify({app:'mis-finanzas',v:1,txs:[...txs.values()],budgets},null,1);
+  const data=JSON.stringify({app:'mis-finanzas',v:1,txs:[...txs.values()],budgets,del:[...deleted]},null,1);
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
   a.download='finanzas-respaldo-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Respaldo listo');
@@ -623,6 +655,7 @@ $('rfile').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
   try{const o=JSON.parse(await f.text());if(!Array.isArray(o.txs))throw 0;
     let n=0;for(const t of o.txs){if(t&&t.id&&t.date&&+t.amt>0){if(!txs.has(t.id))n++;txs.set(t.id,t)}}
+    if(Array.isArray(o.del))for(const d of o.del)deleted.add(d);
     if(o.budgets&&typeof o.budgets==='object')for(const k in o.budgets)if(+o.budgets[k]>0)budgets[k]=+o.budgets[k];
     saveLocal();render();toast('Respaldo restaurado: '+n+' movimientos nuevos')}
   catch(err){toast('Ese archivo no es un respaldo válido')}
